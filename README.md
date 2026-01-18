@@ -1,4 +1,4 @@
-# pqc-bench (baseline unica per famiglia)
+# pqc-benchmarks-framework
 
 Framework sperimentale per confrontare:
 - PQC via liboqs (SIG + KEM)
