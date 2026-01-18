@@ -13,8 +13,6 @@ sudo apt install -y git cmake ninja-build gcc g++ libssl-dev python3 python3-pip
 ## Dipendenze (macOS) - per build locale (test/funzionalità)
 brew install cmake ninja openssl@3
 
-> Nota: per benchmark "seri" conviene eseguire su una VM cloud x86_64. Sul Mac puoi comunque compilare e fare smoke test.
-
 ## Setup liboqs
 Se NON hai clonato liboqs con lo script:
 git clone https://github.com/open-quantum-safe/liboqs.git liboqs
