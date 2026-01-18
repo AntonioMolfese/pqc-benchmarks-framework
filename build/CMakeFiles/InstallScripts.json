@@ -1,0 +1,27 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/common/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/common/sha3/xkcp_low/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/bike/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/frodokem/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/ntruprime/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/ntru/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/classic_mceliece/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/hqc/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/kyber/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/kem/ml_kem/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/ml_dsa/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/falcon/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/sphincs/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/mayo/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/cross/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/uov/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/snova/cmake_install.cmake",
+		"/Users/antoniomolfese/Desktop/TESI LM32/Nuova TESI/Framework/pqc-bench/build/liboqs/src/sig/slh_dsa/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
