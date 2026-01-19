@@ -5,6 +5,38 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 
+import re
+import textwrap
+
+# Plot rendering
+FIGSIZE = (11.5, 4.8)  # tuned for thesis pages
+TICK_FONTSIZE = 9
+
+def _pretty_scheme_label(s: str) -> str:
+    """Shorten/format scheme names for x-axis tick labels."""
+    if s is None:
+        return ""
+    s = str(s)
+    # Common cleanups
+    s = s.replace("-simple", "")  # SPHINCS+ variants
+    # Split into head + param (best effort)
+    if s.startswith("RSA-PSS-"):
+        return "RSA-PSS\n" + s.split("-")[-1]
+    if s.startswith("Falcon-"):
+        return "Falcon\n" + s.split("-")[-1]
+    if s.startswith("ML-DSA-"):
+        return "ML-DSA\n" + s.split("-")[-1]
+    if s.startswith("SPHINCS+"):
+        # e.g., SPHINCS+-SHA2-128s -> SPHINCS+\nSHA2-128s
+        s2 = s.replace("SPHINCS+-", "SPHINCS+ ")
+        parts = s2.split()
+        if len(parts) >= 2:
+            return parts[0] + "\n" + " ".join(parts[1:])
+        return "SPHINCS+"
+    # Generic fallback: wrap long labels
+    s = re.sub(r"\s+", " ", s).strip()
+    return textwrap.fill(s, width=14)
+
 # =========================
 # Config
 # =========================
@@ -43,8 +75,12 @@ def _load_csv(path: Path) -> pd.DataFrame | None:
 def _savefig(name: str):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out = OUT_DIR / name
+
+    # Make sure tick labels / titles are not clipped in the exported PNG.
+    # `bbox_inches="tight"` tends to work better than relying on `tight_layout()` alone
+    # when labels are rotated or multi-line.
     plt.tight_layout()
-    plt.savefig(out, dpi=200)
+    plt.savefig(out, dpi=250, bbox_inches="tight", pad_inches=0.05)
     plt.close()
     print(f"[✓] Wrote {out}")
 
@@ -345,71 +381,71 @@ def export_pretty_kem_table(kem_sum: pd.DataFrame):
 # Plotting
 # =========================
 def plot_kem(kem_sum: pd.DataFrame):
-    labels = [r.scheme for r in kem_sum.itertuples()]
+    labels = [_pretty_scheme_label(r.scheme) for r in kem_sum.itertuples()]
     x = list(range(len(labels)))
     w = 0.26
 
     # Times (log)
-    plt.figure()
-    plt.title("KEM: tempi (mediana) — scala logaritmica")
+    plt.figure(figsize=FIGSIZE)
+    plt.title("KEM: tempi (mediana) scala logaritmica")
     plt.ylabel("Tempo (µs, log)")
     plt.yscale("log")
     plt.bar([i - w for i in x], kem_sum["keypair_us"], width=w, label="keypair")
     plt.bar([i for i in x], kem_sum["encaps_us"], width=w, label="encaps")
     plt.bar([i + w for i in x], kem_sum["decaps_us"], width=w, label="decaps")
-    plt.xticks(x, labels, rotation=90)
+    plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
     plt.legend()
     _savefig("kem_times_ops_log.png")
 
     # Throughput (log)
-    plt.figure()
-    plt.title("KEM: throughput (op/s) — scala logaritmica")
+    plt.figure(figsize=FIGSIZE)
+    plt.title("KEM: throughput (op/s) scala logaritmica")
     plt.ylabel("Operazioni al secondo (log)")
     plt.yscale("log")
     plt.bar([i - w for i in x], kem_sum["keypair_per_s"], width=w, label="keypair/s")
     plt.bar([i for i in x], kem_sum["encaps_per_s"], width=w, label="encaps/s")
     plt.bar([i + w for i in x], kem_sum["decaps_per_s"], width=w, label="decaps/s")
-    plt.xticks(x, labels, rotation=90)
+    plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
     plt.legend()
     _savefig("kem_throughput_log.png")
 
     # Bandwidth proxy pk+ct (linear + log)
-    plt.figure()
+    plt.figure(figsize=FIGSIZE)
     plt.title("KEM: proxy banda (pk + ct) — lineare")
     plt.ylabel("Byte")
     plt.bar(x, kem_sum["pk_plus_ct_bytes"])
-    plt.xticks(x, labels, rotation=90)
+    plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
     _savefig("kem_bandwidth_pkct_linear.png")
 
-    plt.figure()
-    plt.title("KEM: proxy banda (pk + ct) — scala logaritmica")
+    plt.figure(figsize=FIGSIZE)
+    plt.title("KEM: proxy banda (pk + ct) scala logaritmica")
     plt.ylabel("Byte (log)")
     plt.yscale("log")
     plt.bar(x, kem_sum["pk_plus_ct_bytes"])
-    plt.xticks(x, labels, rotation=90)
+    plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
     _savefig("kem_bandwidth_pkct_log.png")
 
     # Slowdown vs baseline (log) — solo se baseline presente
     if kem_sum["slowdown_encaps_vs_x25519"].notna().any():
-        plt.figure()
-        plt.title(f"KEM: slowdown vs {KEM_BASELINE} — scala logaritmica")
+        plt.figure(figsize=FIGSIZE)
+        plt.title(f"KEM: slowdown vs {KEM_BASELINE} scala logaritmica")
         plt.ylabel("Slowdown (×, log)")
         plt.yscale("log")
         plt.axhline(1.0, linestyle="--", linewidth=1)
         plt.bar([i - w for i in x], kem_sum["slowdown_keypair_vs_x25519"], width=w, label="keypair")
         plt.bar([i for i in x], kem_sum["slowdown_encaps_vs_x25519"], width=w, label="encaps")
         plt.bar([i + w for i in x], kem_sum["slowdown_decaps_vs_x25519"], width=w, label="decaps")
-        plt.xticks(x, labels, rotation=90)
+        plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
         plt.legend()
         _savefig("kem_slowdown_vs_baseline_log.png")
 
-        plt.figure()
-        plt.title(f"KEM: ratio (pk+ct) vs {KEM_BASELINE} — scala logaritmica")
+        plt.figure(figsize=FIGSIZE)
+        plt.title(f"KEM: ratio (pk+ct) vs {KEM_BASELINE} scala logaritmica")
         plt.ylabel("Ratio (×, log)")
         plt.yscale("log")
         plt.axhline(1.0, linestyle="--", linewidth=1)
         plt.bar(x, kem_sum["pk+ct_ratio_vs_x25519"])
-        plt.xticks(x, labels, rotation=90)
+        plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
         _savefig("kem_bandwidth_ratio_vs_baseline_log.png")
 
 
@@ -420,55 +456,55 @@ def plot_sig(sig_sum: pd.DataFrame):
         if sub.empty:
             continue
 
-        labels = [r.scheme for r in sub.itertuples()]
+        labels = [_pretty_scheme_label(r.scheme) for r in sub.itertuples()]
         x = list(range(len(labels)))
         w = 0.26
 
         # Times (log)
-        plt.figure()
-        plt.title(f"SIG: tempi @ msg_len={SIG_MSG_LEN}, hash={hm} — scala logaritmica")
+        plt.figure(figsize=FIGSIZE)
+        plt.title(f"SIG: tempi @ msg_len={SIG_MSG_LEN}, hash={hm} scala logaritmica")
         plt.ylabel("Tempo (µs, log)")
         plt.yscale("log")
         plt.bar([i - w for i in x], sub["keygen_us"], width=w, label="keygen")
         plt.bar([i for i in x], sub["sign_us"], width=w, label="firma")
         plt.bar([i + w for i in x], sub["verify_us"], width=w, label="verifica")
-        plt.xticks(x, labels, rotation=90)
+        plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
         plt.legend()
         _savefig(f"sig_times_ops_msg{SIG_MSG_LEN}_{hm}_log.png")
 
         # Throughput (log)
-        plt.figure()
-        plt.title(f"SIG: throughput @ msg_len={SIG_MSG_LEN}, hash={hm} — scala logaritmica")
+        plt.figure(figsize=FIGSIZE)
+        plt.title(f"SIG: throughput @ msg_len={SIG_MSG_LEN}, hash={hm} scala logaritmica")
         plt.ylabel("Operazioni al secondo (log)")
         plt.yscale("log")
         plt.bar([i - w for i in x], sub["keygen_per_s"], width=w, label="keygen/s")
         plt.bar([i for i in x], sub["sign_per_s"], width=w, label="firma/s")
         plt.bar([i + w for i in x], sub["verify_per_s"], width=w, label="verifica/s")
-        plt.xticks(x, labels, rotation=90)
+        plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
         plt.legend()
         _savefig(f"sig_throughput_msg{SIG_MSG_LEN}_{hm}_log.png")
 
         # Slowdown vs RSA (log) — solo se baseline presente per quel hash_mode
         if sub["slowdown_sign_vs_rsa"].notna().any():
-            plt.figure()
-            plt.title(f"SIG: slowdown vs {SIG_BASELINE} @ msg_len={SIG_MSG_LEN}, hash={hm} — scala logaritmica")
+            plt.figure(figsize=FIGSIZE)
+            plt.title(f"SIG: slowdown vs {SIG_BASELINE} @ msg_len={SIG_MSG_LEN}, hash={hm} scala logaritmica")
             plt.ylabel("Slowdown (×, log)")
             plt.yscale("log")
             plt.axhline(1.0, linestyle="--", linewidth=1)
             plt.bar([i - w for i in x], sub["slowdown_keygen_vs_rsa"], width=w, label="keygen")
             plt.bar([i for i in x], sub["slowdown_sign_vs_rsa"], width=w, label="firma")
             plt.bar([i + w for i in x], sub["slowdown_verify_vs_rsa"], width=w, label="verifica")
-            plt.xticks(x, labels, rotation=90)
+            plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
             plt.legend()
             _savefig(f"sig_slowdown_vs_rsa_msg{SIG_MSG_LEN}_{hm}_log.png")
 
-            plt.figure()
-            plt.title(f"SIG: ratio (pk+sig) vs {SIG_BASELINE} @ msg_len={SIG_MSG_LEN}, hash={hm} — scala logaritmica")
+            plt.figure(figsize=FIGSIZE)
+            plt.title(f"SIG: ratio (pk+sig) vs {SIG_BASELINE} @ msg_len={SIG_MSG_LEN}, hash={hm} scala logaritmica")
             plt.ylabel("Ratio (×, log)")
             plt.yscale("log")
             plt.axhline(1.0, linestyle="--", linewidth=1)
             plt.bar(x, sub["pk+sig_ratio_vs_rsa"])
-            plt.xticks(x, labels, rotation=90)
+            plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
             _savefig(f"sig_pkplussig_ratio_vs_rsa_msg{SIG_MSG_LEN}_{hm}_log.png")
 
     # Dimensioni (pk vs sig) — una riga per algoritmo (prendo sha256 se c'è, altrimenti la prima)
@@ -480,17 +516,17 @@ def plot_sig(sig_sum: pd.DataFrame):
     sizes["__k"] = sizes["scheme"].astype(str).map(_scheme_sort_key)
     sizes = sizes.sort_values(by="__k").drop(columns="__k")
 
-    labels = [r.scheme for r in sizes.itertuples()]
+    labels = [_pretty_scheme_label(r.scheme) for r in sizes.itertuples()]
     x = list(range(len(labels)))
     w = 0.38
 
-    plt.figure()
-    plt.title("SIG: dimensioni (pk vs firma) — scala logaritmica")
+    plt.figure(figsize=FIGSIZE)
+    plt.title("SIG: dimensioni (pk vs firma) scala logaritmica")
     plt.ylabel("Byte (log)")
     plt.yscale("log")
     plt.bar([i - w/2 for i in x], sizes["pk_bytes"], width=w, label="pk")
     plt.bar([i + w/2 for i in x], sizes["sig_bytes"], width=w, label="firma")
-    plt.xticks(x, labels, rotation=90)
+    plt.xticks(x, labels, rotation=0, fontsize=TICK_FONTSIZE)
     plt.legend()
     _savefig("sig_sizes_pk_sig_log.png")
 

@@ -170,4 +170,8 @@ Quando si analizzano i risultati della campagna:
 
 - Codice C in `src/` (C11)
 - Helper comuni: `src/common.h`, `src/timer.h`, `src/stats.h`
+<<<<<<< HEAD
 - Preferire modifiche locali e minimali. Non alterare build di `liboqs/` senza testare l’intera pipeline.
+=======
+- Preferire modifiche locali e minimali. Non alterare build di `liboqs/` senza testare l’intera pipeline.
+>>>>>>> 9623612 (Fix: build settings and benchmark scripts)
