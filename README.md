@@ -162,12 +162,5 @@ Quando si analizzano i risultati della campagna:
 - `scripts/analyze.py` — aggregazione e grafici
 - `src/bench_sig.c`, `src/bench_kem.c` — parsing CLI e formato CSV
 - `src/openssl_sig.h`, `src/openssl_kem.h` — implementazioni baseline OpenSSL
+- `src/common.h`, `src/timer.h`, `src/stats.h` — helper comuni
 
-
----
-
-## Convenzioni di codice
-
-- Codice C in `src/` (C11)
-- Helper comuni: `src/common.h`, `src/timer.h`, `src/stats.h`
-- Preferire modifiche locali e minimali. Non alterare build di `liboqs/` senza testare l’intera pipeline.
